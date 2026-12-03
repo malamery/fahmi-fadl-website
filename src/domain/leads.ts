@@ -8,6 +8,16 @@ import { isPlausiblePhone, normalizePhone } from './phone'
  */
 export const PREFERRED_CHANNELS = ['whatsapp', 'call', 'email'] as const
 export type PreferredChannel = (typeof PREFERRED_CHANNELS)[number]
+export const CUSTOMER_TYPES = ['contractor', 'engineering_office', 'individual', 'painter'] as const
+export type CustomerType = (typeof CUSTOMER_TYPES)[number]
+
+/** Campaign tags are free text from the URL: keep them short and drop empties. */
+const utmTag = z
+  .string()
+  .trim()
+  .max(100, 'too_long')
+  .optional()
+  .transform((v) => (v ? v : undefined))
 
 const trimmed = (max: number) => z.string().trim().max(max, 'too_long')
 
@@ -46,6 +56,10 @@ export const quoteRequestSchema = z
     notes: trimmed(2000).default(''),
     locale: z.enum(['ar', 'en']).default('ar'),
     sourcePath: trimmed(300).default('/'),
+    customerType: z.enum(CUSTOMER_TYPES).optional(),
+    utmSource: utmTag,
+    utmMedium: utmTag,
+    utmCampaign: utmTag,
     /** Honeypot: must stay empty. */
     website: z.string().max(0, 'spam').default(''),
   })

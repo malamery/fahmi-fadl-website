@@ -29,6 +29,24 @@ type Form = {
 
 const STEPS = ['items', 'project', 'city', 'contact', 'review'] as const
 
+/** First-touch campaign tags (utm_*) from the landing URL, kept for the browser session. */
+function readCampaign(): { utmSource?: string; utmMedium?: string; utmCampaign?: string } {
+  if (typeof window === 'undefined') return {}
+  try {
+    const q = new URLSearchParams(window.location.search)
+    const fresh = { utmSource: q.get('utm_source'), utmMedium: q.get('utm_medium'), utmCampaign: q.get('utm_campaign') }
+    if (fresh.utmSource || fresh.utmMedium || fresh.utmCampaign) window.sessionStorage.setItem('ff_utm', JSON.stringify(fresh))
+    const saved = JSON.parse(window.sessionStorage.getItem('ff_utm') ?? 'null') ?? fresh
+    return {
+      utmSource: saved.utmSource || undefined,
+      utmMedium: saved.utmMedium || undefined,
+      utmCampaign: saved.utmCampaign || undefined,
+    }
+  } catch {
+    return {}
+  }
+}
+
 export function QuoteWizard({ families, projectTypes, cities }: Props) {
   const { ui, locale, href, privacyPath, whatsapp } = useSite()
   const order = useOrderList()
@@ -85,6 +103,7 @@ export function QuoteWizard({ families, projectTypes, cities }: Props) {
       notes: form.notes,
       locale,
       sourcePath: pathname ?? '/',
+      ...readCampaign(),
       website: form.website,
     }),
     [form, families, locale, pathname],

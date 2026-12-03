@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { previewPath } from '../preview'
 import {
+  blockDeleteWhenUsed,
   ADMIN_GROUPS,
   L,
   anyone,
@@ -29,7 +30,10 @@ export const ProductFamilies: CollectionConfig = {
   defaultSort: 'order',
   versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 20 },
   access: { read: publishedOrEditor, create: isEditor, update: isEditor, delete: isEditor, readVersions: isEditor },
-  hooks,
+  hooks: {
+    ...hooks,
+    beforeDelete: [blockDeleteWhenUsed([{ collection: 'products', field: 'family', label: L('products', 'منتجات') }])],
+  },
   fields: [
     { name: 'name', type: 'text', required: true, localized: true, label: L('Name', 'الاسم') },
     slugField(),
@@ -130,7 +134,7 @@ export const Products: CollectionConfig = {
     { name: 'image', type: 'upload', relationTo: 'media', label: L('Image', 'الصورة') },
     { name: 'availabilityNote', type: 'text', localized: true, label: L('Availability note', 'ملاحظة التوفر') },
     orderField,
-    { name: 'active', type: 'checkbox', defaultValue: true, label: L('Show on website', 'إظهار في الموقع'), admin: { position: 'sidebar' } },
+    { name: 'active', type: 'checkbox', index: true, defaultValue: true, label: L('Show on website', 'إظهار في الموقع'), admin: { position: 'sidebar' } },
   ],
 }
 

@@ -4,7 +4,7 @@ import { makeReference } from '@/domain/leads'
 import { makeMemberCode, phoneKey, pointsForPurchase, tierFor } from '@/domain/loyalty'
 
 import { loadRules, recomputePartner } from '../loyalty/rules'
-import { ADMIN_GROUPS, L, hasRole, isAdmin, isEditor, isStaffUser, partnerId } from '../shared'
+import { ADMIN_GROUPS, L, blockDeleteWhenUsed, hasRole, isAdmin, isEditor, isStaffUser, partnerId } from '../shared'
 
 /* ------------------------------------------------------------------ */
 /* Access                                                              */
@@ -64,6 +64,13 @@ export const Partners: CollectionConfig = {
     unlock: isLoyaltyStaff,
   },
   hooks: {
+    beforeDelete: [
+      blockDeleteWhenUsed([
+        { collection: 'points-transactions', field: 'partner', label: L('points entries', 'قيود نقاط') },
+        { collection: 'redemptions', field: 'partner', label: L('reward requests', 'طلبات مكافآت') },
+        { collection: 'partner-files', field: 'partner', label: L('files', 'ملفات') },
+      ]),
+    ],
     // The sign-in name is always the mobile number, so staff never type it.
     // Set before validation, because the username field is required.
     beforeValidate: [
@@ -181,6 +188,7 @@ export const Partners: CollectionConfig = {
           name: 'phone',
           type: 'text',
           required: true,
+          index: true,
           label: L('Mobile (login)', 'الجوال (للدخول)'),
           admin: {
             description: L('The partner signs in with this number.', 'يسجّل الشريك دخوله بهذا الرقم.'),
@@ -214,6 +222,7 @@ export const Partners: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'pending',
+      index: true,
       options: PARTNER_STATUSES,
       label: L('Account status', 'حالة الحساب'),
       admin: { position: 'sidebar' },
@@ -227,10 +236,10 @@ export const Partners: CollectionConfig = {
       admin: { position: 'sidebar', ...readOnly, description: L('Read out at the counter to record purchases.', 'يُذكر عند الكاشير لتسجيل المشتريات.') },
     },
     { name: 'tierKey', type: 'text', label: L('Tier', 'الفئة'), admin: { position: 'sidebar', ...readOnly } },
-    { name: 'balance', type: 'number', defaultValue: 0, label: L('Points balance', 'رصيد النقاط'), admin: { position: 'sidebar', ...readOnly } },
-    { name: 'lifetimePoints', type: 'number', defaultValue: 0, label: L('Lifetime points', 'إجمالي النقاط المكتسبة'), admin: { position: 'sidebar', ...readOnly } },
-    { name: 'pendingPoints', type: 'number', defaultValue: 0, label: L('Points under review', 'نقاط قيد المراجعة'), admin: { position: 'sidebar', ...readOnly } },
-    { name: 'heldPoints', type: 'number', defaultValue: 0, label: L('Held for reward requests', 'محجوزة لطلبات المكافآت'), admin: { position: 'sidebar', ...readOnly } },
+    { name: 'balance', type: 'number', required: true, defaultValue: 0, label: L('Points balance', 'رصيد النقاط'), admin: { position: 'sidebar', ...readOnly } },
+    { name: 'lifetimePoints', type: 'number', required: true, defaultValue: 0, label: L('Lifetime points', 'إجمالي النقاط المكتسبة'), admin: { position: 'sidebar', ...readOnly } },
+    { name: 'pendingPoints', type: 'number', required: true, defaultValue: 0, label: L('Points under review', 'نقاط قيد المراجعة'), admin: { position: 'sidebar', ...readOnly } },
+    { name: 'heldPoints', type: 'number', required: true, defaultValue: 0, label: L('Held for reward requests', 'محجوزة لطلبات المكافآت'), admin: { position: 'sidebar', ...readOnly } },
     {
       name: 'referredBy',
       type: 'relationship',
@@ -297,6 +306,7 @@ export const PointsTransactions: CollectionConfig = {
     ),
   },
   defaultSort: '-createdAt',
+  indexes: [{ fields: ['partner', 'createdAt'] }],
   access: {
     read: staffOrOwn('partner'),
     create: isLoyaltyStaff,
@@ -417,12 +427,12 @@ export const PointsTransactions: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'reference', type: 'text', index: true, label: L('Reference', 'المرجع'), admin: { position: 'sidebar', ...readOnly } },
+    { name: 'reference', type: 'text', unique: true, index: true, label: L('Reference', 'المرجع'), admin: { position: 'sidebar', ...readOnly } },
     {
       type: 'row',
       fields: [
         { name: 'partner', type: 'relationship', relationTo: 'partners', required: true, index: true, label: L('Partner', 'الشريك') },
-        { name: 'kind', type: 'select', required: true, defaultValue: 'purchase', options: TX_KINDS, label: L('Type', 'النوع') },
+        { name: 'kind', type: 'select', required: true, index: true, defaultValue: 'purchase', options: TX_KINDS, label: L('Type', 'النوع') },
       ],
     },
     {
@@ -430,6 +440,7 @@ export const PointsTransactions: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'approved',
+      index: true,
       label: L('Status', 'الحالة'),
       options: [
         { value: 'pending', label: L('Under review', 'قيد المراجعة') },
@@ -536,6 +547,7 @@ export const Rewards: CollectionConfig = {
   labels: { singular: L('Reward', 'مكافأة'), plural: L('Rewards catalog', 'كتالوج المكافآت') },
   admin: { group: ADMIN_GROUPS.loyalty, useAsTitle: 'name', defaultColumns: ['name', 'pointsCost', 'minTier', 'stock', 'active'] },
   defaultSort: 'order',
+  hooks: { beforeDelete: [blockDeleteWhenUsed([{ collection: 'redemptions', field: 'reward', label: L('reward requests', 'طلبات مكافآت') }])] },
   access: {
     read: ({ req }) => (hasRole(req, 'admin', 'editor', 'sales') ? true : { active: { equals: true } }),
     create: isEditor,
@@ -609,6 +621,7 @@ export const Redemptions: CollectionConfig = {
     ),
   },
   defaultSort: '-createdAt',
+  indexes: [{ fields: ['partner', 'createdAt'] }],
   access: { read: staffOrOwn('partner'), create: isLoyaltyStaff, update: isLoyaltyStaff, delete: isAdmin },
   hooks: {
     beforeChange: [
@@ -694,7 +707,7 @@ export const Redemptions: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'reference', type: 'text', index: true, label: L('Reference', 'المرجع'), admin: { position: 'sidebar', ...readOnly } },
+    { name: 'reference', type: 'text', unique: true, index: true, label: L('Reference', 'المرجع'), admin: { position: 'sidebar', ...readOnly } },
     {
       type: 'row',
       fields: [
@@ -714,6 +727,7 @@ export const Redemptions: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'requested',
+      index: true,
       options: REDEMPTION_STATUSES,
       label: L('Status', 'الحالة'),
       admin: { position: 'sidebar' },

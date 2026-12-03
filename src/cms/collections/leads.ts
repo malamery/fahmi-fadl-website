@@ -17,6 +17,7 @@ const statusField = (options: { value: string; label: { en: string; ar: string }
   type: 'select',
   required: true,
   defaultValue: 'new',
+  index: true,
   label: L('Status', 'الحالة'),
   options,
   admin: { position: 'sidebar' },
@@ -54,6 +55,7 @@ export const QuoteRequests: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: leadAccess,
+  indexes: [{ fields: ['status', 'createdAt'] }],
   hooks: { afterChange: [rewardPartnerOnWon] },
   fields: [
     ...systemFields,
@@ -94,7 +96,7 @@ export const QuoteRequests: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'name', type: 'text', required: true, label: L('Name', 'الاسم'), admin: { readOnly: true } },
-        { name: 'phone', type: 'text', required: true, label: L('Mobile', 'الجوال'), admin: { readOnly: true } },
+        { name: 'phone', type: 'text', required: true, index: true, label: L('Mobile', 'الجوال'), admin: { readOnly: true } },
         { name: 'email', type: 'email', label: L('Email', 'البريد'), admin: { readOnly: true } },
       ],
     },
@@ -132,6 +134,33 @@ export const QuoteRequests: CollectionConfig = {
     { name: 'notes', type: 'textarea', label: L('Visitor notes', 'ملاحظات الزائر'), admin: { readOnly: true } },
     { name: 'location', type: 'relationship', relationTo: 'locations', label: L('Handling branch', 'الفرع المسؤول') },
     { name: 'sourcePath', type: 'text', label: L('Sent from page', 'أُرسل من صفحة'), admin: { readOnly: true } },
+    {
+      name: 'customerType',
+      type: 'select',
+      label: L('Customer type', 'نوع العميل'),
+      options: [
+        { label: L('Contractor', 'مقاول'), value: 'contractor' },
+        { label: L('Engineering office', 'مكتب هندسي'), value: 'engineering_office' },
+        { label: L('Individual', 'فرد'), value: 'individual' },
+        { label: L('Painter', 'دهّان / معلّم'), value: 'painter' },
+      ],
+      admin: { readOnly: true },
+    },
+    {
+      type: 'collapsible',
+      label: L('Campaign tracking', 'تتبع الحملات'),
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'utmSource', type: 'text', index: true, label: L('Source', 'المصدر'), admin: { readOnly: true } },
+            { name: 'utmMedium', type: 'text', label: L('Medium', 'الوسيلة'), admin: { readOnly: true } },
+            { name: 'utmCampaign', type: 'text', label: L('Campaign', 'الحملة'), admin: { readOnly: true } },
+          ],
+        },
+      ],
+    },
     statusField([
       { value: 'new', label: L('New', 'جديد') },
       { value: 'contacted', label: L('Contacted', 'تم التواصل') },
@@ -178,5 +207,6 @@ export const RateLimits: CollectionConfig = {
   slug: 'rate-limits',
   admin: { hidden: true },
   access: { read: nobody, create: nobody, update: nobody, delete: nobody },
+  indexes: [{ fields: ['key', 'createdAt'] }],
   fields: [{ name: 'key', type: 'text', required: true, index: true }],
 }

@@ -67,6 +67,10 @@ export function payloadLoyaltyStore(payload: Payload): LoyaltyStore {
           consentAt: new Date().toISOString(),
           locale: input.locale,
           status: 'pending',
+          balance: 0,
+          lifetimePoints: 0,
+          pendingPoints: 0,
+          heldPoints: 0,
         },
       })
       return { id: doc.id as number, memberCode: doc.memberCode ?? '' }

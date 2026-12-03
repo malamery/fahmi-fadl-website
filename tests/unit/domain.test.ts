@@ -131,6 +131,11 @@ describe('quote requests', () => {
     const r = quoteRequestSchema.parse(valid)
     expect(r).toMatchObject({ preferredChannel: 'whatsapp', locale: 'ar', details: '', website: '' })
   })
+  it('keeps campaign tags and customer type, dropping empty tags', () => {
+    const r = quoteRequestSchema.parse({ ...valid, customerType: 'painter', utmSource: ' facebook ', utmMedium: '', utmCampaign: undefined })
+    expect(r).toMatchObject({ customerType: 'painter', utmSource: 'facebook', utmMedium: undefined })
+    expect(quoteRequestSchema.safeParse({ ...valid, customerType: 'robot' }).success).toBe(false)
+  })
   it('reports field codes, one per field', () => {
     const r = quoteRequestSchema.safeParse({ ...valid, items: [], phone: '12', email: 'x' })
     expect(r.success).toBe(false)

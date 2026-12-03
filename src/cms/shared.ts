@@ -1,7 +1,9 @@
+import { APIError } from 'payload'
 import type {
   Access,
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
+  CollectionBeforeDeleteHook,
   Field,
   FieldAccess,
   GlobalAfterChangeHook,
@@ -81,6 +83,31 @@ export const revalidateAfterDelete: CollectionAfterDeleteHook = async ({ doc, re
   await revalidateSite(req)
   return doc
 }
+/**
+ * Refuses to delete a record that other records still point to. The database
+ * enforces the same rule (ON DELETE RESTRICT); this gives staff a readable message.
+ */
+export const blockDeleteWhenUsed =
+  (dependents: { collection: string; field: string; label: { en: string; ar: string } }[]): CollectionBeforeDeleteHook =>
+  async ({ id, req }) => {
+    for (const d of dependents) {
+      const { totalDocs } = await req.payload.count({
+        collection: d.collection as never,
+        where: { [d.field]: { equals: id } },
+        overrideAccess: true,
+        req,
+      })
+      if (totalDocs > 0) {
+        throw new APIError(
+          `Cannot delete: ${totalDocs} ${d.label.en} still use it. / لا يمكن الحذف: ${totalDocs} من ${d.label.ar} مرتبطة به.`,
+          400,
+          undefined,
+          true,
+        )
+      }
+    }
+  }
+
 export const revalidateGlobal: GlobalAfterChangeHook = async ({ doc, req }) => {
   await revalidateSite(req)
   return doc

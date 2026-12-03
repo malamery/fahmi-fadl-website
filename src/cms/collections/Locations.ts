@@ -27,6 +27,7 @@ export const Locations: CollectionConfig = {
           name: 'type',
           type: 'select',
           required: true,
+          index: true,
           defaultValue: 'branch',
           label: L('Type', 'النوع'),
           options: [
@@ -44,7 +45,7 @@ export const Locations: CollectionConfig = {
       admin: { position: 'sidebar', description: L('Used in links like /branches#br-tarim', 'يُستخدم في روابط مثل /branches#br-tarim') },
     }),
     orderField,
-    { name: 'published', type: 'checkbox', defaultValue: true, label: L('Published', 'منشور'), admin: { position: 'sidebar' } },
+    { name: 'published', type: 'checkbox', index: true, defaultValue: true, label: L('Published', 'منشور'), admin: { position: 'sidebar' } },
     {
       type: 'tabs',
       tabs: [

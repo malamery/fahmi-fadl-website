@@ -73,6 +73,7 @@ afterAll(async () => {
   for (const c of created.reverse()) {
     if (c.collection === 'partners') {
       await payload.delete({ collection: 'redemptions', where: { partner: { equals: c.id } }, overrideAccess: true }).catch(() => undefined)
+      await payload.delete({ collection: 'partner-files', where: { partner: { equals: c.id } }, overrideAccess: true }).catch(() => undefined)
       await payload.delete({ collection: 'quote-requests', where: { partner: { equals: c.id } }, overrideAccess: true }).catch(() => undefined)
       await payload.delete({ collection: 'points-transactions', where: { partner: { equals: c.id } }, overrideAccess: true, context: { skipRecompute: true } }).catch(() => undefined)
     }
@@ -249,5 +250,31 @@ describe('partner program', () => {
     expect(quotes.docs).toHaveLength(0)
     await expect(payload.update({ collection: 'partners', id: b, data: { balance: 99999 }, user, overrideAccess: false })).rejects.toThrow()
     await expect(payload.create({ collection: 'points-transactions', data: { partner: b, kind: 'bonus', status: 'approved', points: 5000 }, user, overrideAccess: false })).rejects.toThrow()
+  })
+})
+
+describe('data integrity', () => {
+  it('refuses to delete a partner that still has ledger entries, and lets a clean one go', async () => {
+    const p = await payload.create({
+      collection: 'partners',
+      data: { partnerType: 'painter', name: 'Guard Test', phone: `71${run}5`, username: `71${run}5`, password: 'Secret-pass-1', city: 'Seiyun', status: 'active' } as never,
+      overrideAccess: true,
+    })
+    await payload.create({ collection: 'points-transactions', data: { partner: p.id, kind: 'bonus', status: 'approved', points: 5 }, overrideAccess: true })
+    await expect(payload.delete({ collection: 'partners', id: p.id, overrideAccess: true })).rejects.toThrow(/Cannot delete/)
+    await payload.delete({ collection: 'points-transactions', where: { partner: { equals: p.id } }, overrideAccess: true, context: { skipRecompute: true } })
+    await payload.delete({ collection: 'partners', id: p.id, overrideAccess: true })
+    expect(await payload.count({ collection: 'partners', where: { id: { equals: p.id } }, overrideAccess: true })).toMatchObject({ totalDocs: 0 })
+  })
+
+  it('stores campaign tags and customer type on a quote request', async () => {
+    const q = await payload.create({
+      collection: 'quote-requests',
+      data: { reference: `Q-TEST-${run}`, name: 'UTM Test', phone: `70${run}1`, city: 'Seiyun', status: 'new', customerType: 'contractor', utmSource: 'facebook', utmMedium: 'cpc', utmCampaign: 'ramadan' },
+      overrideAccess: true,
+    })
+    const back = await payload.findByID({ collection: 'quote-requests', id: q.id, overrideAccess: true })
+    expect(back).toMatchObject({ customerType: 'contractor', utmSource: 'facebook', utmMedium: 'cpc', utmCampaign: 'ramadan' })
+    await payload.delete({ collection: 'quote-requests', id: q.id, overrideAccess: true })
   })
 })

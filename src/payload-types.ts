@@ -1072,6 +1072,10 @@ export interface QuoteRequest {
   notes?: string | null;
   location?: (number | null) | Location;
   sourcePath?: string | null;
+  customerType?: ('contractor' | 'engineering_office' | 'individual' | 'painter') | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
   status: 'new' | 'contacted' | 'quoted' | 'won' | 'lost' | 'spam';
   notification?: ('pending' | 'sent' | 'failed' | 'skipped') | null;
   assignedTo?: (number | null) | User;
@@ -1115,10 +1119,10 @@ export interface Partner {
    */
   memberCode?: string | null;
   tierKey?: string | null;
-  balance?: number | null;
-  lifetimePoints?: number | null;
-  pendingPoints?: number | null;
-  heldPoints?: number | null;
+  balance: number;
+  lifetimePoints: number;
+  pendingPoints: number;
+  heldPoints: number;
   referredBy?: (number | null) | Partner;
   consentAt?: string | null;
   locale?: ('ar' | 'en') | null;
@@ -2230,6 +2234,10 @@ export interface QuoteRequestsSelect<T extends boolean = true> {
   notes?: T;
   location?: T;
   sourcePath?: T;
+  customerType?: T;
+  utmSource?: T;
+  utmMedium?: T;
+  utmCampaign?: T;
   status?: T;
   notification?: T;
   assignedTo?: T;

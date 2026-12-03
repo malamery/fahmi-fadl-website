@@ -92,7 +92,7 @@ export const Articles: CollectionConfig = {
       ],
       admin: { position: 'sidebar' },
     },
-    { name: 'publishedAt', type: 'date', label: L('Published on', 'تاريخ النشر'), admin: { position: 'sidebar' } },
+    { name: 'publishedAt', type: 'date', index: true, label: L('Published on', 'تاريخ النشر'), admin: { position: 'sidebar' } },
     {
       name: 'readingTime',
       type: 'number',
