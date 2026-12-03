@@ -1,0 +1,2 @@
+/** Inline script that applies theme + font size before first paint (no flash). */
+export const preferencesScript = `(function(){try{var d=document.documentElement;var p=JSON.parse(localStorage.getItem("ff-theme")||'"system"');var dark=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);d.dataset.theme=dark?"dark":"light";var f=JSON.parse(localStorage.getItem("ff-fs")||"0");if(f===1||f===2)d.dataset.fs=String(f);}catch(e){document.documentElement.dataset.theme="light";}})();`

@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ff
+          POSTGRES_PASSWORD: ff
+          POSTGRES_DB: fahmi
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ff" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://ff:ff@localhost:5432/fahmi
+      PAYLOAD_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      IP_HASH_SALT: ci-only-salt
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      PAYLOAD_DB_PUSH: 'false'
+      NODE_OPTIONS: --no-deprecation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types and lint
+        run: npm run typecheck && npm run lint
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Database from migrations, then sample content
+        run: npx payload migrate && npm run seed
+      - name: Integration tests
+        run: npm run test:int
+      - name: Production build
+        run: npm run build
+      - name: Browser tests (desktop and mobile, with accessibility checks)
+        run: |
+          npx playwright install --with-deps chromium
+          npx next start -p 3000 &
+          npx wait-on -t 120000 http://localhost:3000
+          E2E_BASE_URL=http://localhost:3000 npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
