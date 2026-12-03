@@ -60,15 +60,15 @@ export function SectionHeading({
 }) {
   if (!heading && !intro) return null
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-14">
       <div className="max-w-2xl">
-        <span className="accent-bar mb-4" />
+        <span className="accent-bar mb-5" />
         {heading && (
-          <Tag id={id} className={Tag === 'h1' ? 'text-4xl md:text-5xl' : 'text-2xl md:text-3xl'}>
+          <Tag id={id} className={Tag === 'h1' ? 'text-[clamp(2.25rem,6vw,3.75rem)]' : 'text-[clamp(1.75rem,4.5vw,2.75rem)] leading-[1.15]'}>
             {heading}
           </Tag>
         )}
-        {intro && <p className="mt-3 text-lg text-ink-2">{intro}</p>}
+        {intro && <p className="mt-4 text-base leading-relaxed text-ink-2 md:text-lg">{intro}</p>}
       </div>
       {action}
     </div>
@@ -77,7 +77,7 @@ export function SectionHeading({
 
 export function Section({ children, tone = 'plain', className = '', id }: { children: ReactNode; tone?: 'plain' | 'surface'; className?: string; id?: string }) {
   return (
-    <section id={id} className={`py-14 md:py-20 ${tone === 'surface' ? 'bg-surface' : ''} ${className}`}>
+    <section id={id} className={`py-16 md:py-28 ${tone === 'surface' ? 'bg-surface' : ''} ${className}`}>
       <div className="container-ff">{children}</div>
     </section>
   )

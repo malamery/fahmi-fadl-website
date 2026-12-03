@@ -34,39 +34,42 @@ const hasLink = (l?: { label?: string | null; href?: string | null } | null): l 
 /* ------------------------------------------------------------------ */
 
 export function Hero({ block, locale, first }: BlockProps<HeroBlock>) {
-  const pattern = block.pattern ?? 'navy'
   const Heading = first ? 'h1' : 'h2'
+  const hasImage = Boolean(block.image && typeof block.image === 'object')
+  const pattern = block.pattern ?? 'navy'
   return (
-    <section className="relative overflow-hidden border-b border-line">
-      <div className="grid md:grid-cols-[1fr_minmax(0,0.33fr)]">
-        <div className="container-ff py-16 md:py-24 md:pe-12">
+    <section data-hero className="hero-stage pb-24 pt-14 md:pb-36 md:pt-24">
+      <div className="container-ff grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+        <div>
           {block.eyebrow && (
-            <p className="mb-4 flex items-center gap-3 text-ink-2">
-              <span className="accent-bar" />
+            <p className="rise glass mb-6 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-sm text-white/90">
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-teal shadow-[0_0_0_4px_rgb(4_181_152/0.25)]" />
               {block.eyebrow}
             </p>
           )}
-          <Heading className="max-w-3xl text-4xl leading-tight md:text-6xl">{block.title}</Heading>
-          {block.subtitle && <p className="mt-6 max-w-2xl text-lg text-ink-2 md:text-xl">{block.subtitle}</p>}
-          <div className="mt-8 flex flex-wrap gap-3">
+          <Heading className="rise-2 max-w-3xl text-[clamp(2.5rem,7.5vw,5rem)] font-bold leading-[1.08] tracking-tight">{block.title}</Heading>
+          {block.subtitle && <p className="rise-3 mt-6 max-w-xl text-lg leading-relaxed text-white/75 md:text-xl">{block.subtitle}</p>}
+          <div className="rise-3 mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {hasLink(block.primaryCta) && (
-              <SmartLink href={block.primaryCta.href} locale={locale} className="btn btn-primary">
+              <SmartLink href={block.primaryCta.href} locale={locale} className="btn btn-accent min-h-[52px] px-7 text-base">
                 {block.primaryCta.label}
               </SmartLink>
             )}
             {hasLink(block.secondaryCta) && (
-              <SmartLink href={block.secondaryCta.href} locale={locale} className="btn btn-outline">
+              <SmartLink href={block.secondaryCta.href} locale={locale} className="btn btn-ghost-light min-h-[52px] px-7 text-base">
                 {block.secondaryCta.label}
               </SmartLink>
             )}
           </div>
         </div>
-        {block.image && typeof block.image === 'object' ? (
-          <div className="relative min-h-64">
-            <CmsImage media={block.image} fill priority={first} sizes="(min-width: 768px) 33vw, 100vw" />
+        {hasImage ? (
+          <div className="relative hidden aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl shadow-black/40 ring-1 ring-white/15 lg:block">
+            <CmsImage media={block.image as never} fill priority={first} sizes="(min-width: 1024px) 40vw, 100vw" />
           </div>
         ) : pattern !== 'none' ? (
-          <div aria-hidden="true" className={`min-h-40 md:min-h-full ${pattern === 'teal' ? 'pattern-teal' : 'pattern-navy'}`} />
+          <div aria-hidden="true" className="relative hidden lg:block">
+            <div className={`${pattern === 'teal' ? 'pattern-teal' : 'pattern-navy'} aspect-[4/5] rounded-[2rem] shadow-2xl shadow-black/40 ring-1 ring-white/15`} />
+          </div>
         ) : null}
       </div>
     </section>
@@ -89,12 +92,12 @@ export async function Stats({ block, locale }: BlockProps<StatsBlock>) {
     }
   }
   return (
-    <section className="border-b border-line">
-      <dl className="container-ff grid grid-cols-2 md:grid-cols-4">
+    <section data-stats className="pb-6 md:pb-10">
+      <dl className="container-ff grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
         {(block.items ?? []).map((item, i) => (
-          <div key={item.id ?? i} className={`py-8 text-center ${i > 0 ? 'md:border-s md:border-line' : ''} ${i % 2 ? 'border-s border-line md:border-s' : ''}`}>
-            <dt className="order-2 text-ink-2">{item.label}</dt>
-            <dd className="num order-1 text-4xl font-semibold text-ink">{valueOf(item.metric, item.value)}</dd>
+          <div key={item.id ?? i} className="card flex flex-col items-center justify-center px-3 py-6 text-center md:py-9">
+            <dd className="num order-1 text-[clamp(2rem,5vw,3.25rem)] font-semibold leading-none tracking-tight text-ink">{valueOf(item.metric, item.value)}</dd>
+            <dt className="order-2 mt-2 text-sm text-ink-2 md:text-base">{item.label}</dt>
           </div>
         ))}
       </dl>
@@ -113,53 +116,32 @@ export async function FamiliesList({ block, locale }: BlockProps<FamiliesListBlo
     </SmartLink>
   ) : null
 
-  if (block.variant === 'cards') {
-    return (
-      <Section>
-        <SectionHeading heading={block.heading} intro={block.intro} action={action} />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {families.map((f, i) => (
-            <li key={f.id} className="card group relative flex flex-col p-5 transition-shadow hover:shadow-lg">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="grid h-12 w-12 place-items-center rounded-card bg-surface">
-                  <BrandIcon name={f.icon} size={26} />
-                </span>
-                <span className="num text-sm text-ink-2">{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <Link href={h(`/products/${f.slug}`)} className="text-lg font-semibold after:absolute after:inset-0 group-hover:text-teal">
-                <h3>{f.name}</h3>
-              </Link>
-              {f.summary && <p className="mt-1 flex-1 text-sm text-ink-2">{f.summary}</p>}
-              <div className="relative z-10 mt-4">
-                <AddToOrderButton item={{ key: `f${f.id}`, label: f.name, familyId: f.id, href: `/products/${f.slug}` }} className="btn btn-outline w-full text-sm" />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Section>
-    )
-  }
-
+  const cards = block.variant === 'cards'
   return (
     <Section>
       <SectionHeading heading={block.heading} intro={block.intro} action={action} />
-      <ol className="divide-y divide-line border-y border-line">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {families.map((f, i) => (
-          <li key={f.id}>
-            <Link href={h(`/products/${f.slug}`)} className="group flex items-center gap-4 py-5 transition-colors hover:bg-surface/60 md:gap-6 md:px-3">
-              <span className="num w-8 text-sm text-ink-2">{String(i + 1).padStart(2, '0')}</span>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-card bg-surface transition-colors group-hover:bg-teal-soft">
-                <BrandIcon name={f.icon} size={24} />
-              </span>
-              <span className="flex-1">
-                <span className="block text-lg font-semibold group-hover:text-teal">{f.name}</span>
-                {f.summary && <span className="text-ink-2">{f.summary}</span>}
-              </span>
-              <ChevronIcon className="text-ink-2 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-            </Link>
+          <li key={f.id} className="card card-lift group relative flex flex-row items-center gap-4 p-4 sm:flex-col sm:items-start sm:gap-0 sm:p-6">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-teal-soft transition-transform duration-300 group-hover:scale-105 sm:mb-5 sm:h-16 sm:w-16">
+              <BrandIcon name={f.icon} size={30} />
+            </span>
+            <div className="min-w-0 flex-1 sm:w-full">
+              <Link href={h(`/products/${f.slug}`)} className="text-lg font-semibold after:absolute after:inset-0 group-hover:text-teal-ink">
+                <h3>{f.name}</h3>
+              </Link>
+              {f.summary && <p className="mt-1 line-clamp-2 text-sm text-ink-2">{f.summary}</p>}
+              {cards && (
+                <div className="relative z-10 mt-4 hidden sm:block">
+                  <AddToOrderButton item={{ key: `f${f.id}`, label: f.name, familyId: f.id, href: `/products/${f.slug}` }} className="btn btn-outline w-full text-sm" />
+                </div>
+              )}
+            </div>
+            <span className="num absolute end-4 top-4 hidden text-xs text-ink-2 sm:block">{String(i + 1).padStart(2, '0')}</span>
+            <ChevronIcon className="text-ink-2 sm:hidden" />
           </li>
         ))}
-      </ol>
+      </ul>
     </Section>
   )
 }
@@ -171,15 +153,12 @@ export function Steps({ block }: BlockProps<StepsBlock>) {
   return (
     <Section tone="surface">
       <SectionHeading heading={block.heading} intro={block.intro} />
-      <ol className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-4">
         {items.map((s, i) => (
-          <li key={s.id ?? i} className="relative">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="num grid h-11 w-11 place-items-center rounded-full border-2 border-teal font-semibold">{i + 1}</span>
-              {i < items.length - 1 && <span aria-hidden="true" className="hidden h-px flex-1 bg-line lg:block" />}
-            </div>
+          <li key={s.id ?? i} className="card relative p-6">
+            <span className="num mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-navy text-lg font-semibold text-teal">{i + 1}</span>
             <h3 className="text-lg">{s.title}</h3>
-            {s.body && <p className="mt-1 text-ink-2">{s.body}</p>}
+            {s.body && <p className="mt-2 text-ink-2">{s.body}</p>}
           </li>
         ))}
       </ol>
@@ -192,9 +171,9 @@ export function Steps({ block }: BlockProps<StepsBlock>) {
 export function Feature({ block, locale }: BlockProps<FeatureBlock>) {
   return (
     <Section>
-      <div className="grid items-center gap-10 overflow-hidden rounded-panel bg-navy text-white md:grid-cols-[1.3fr_1fr]">
-        <div className="p-8 md:p-12">
-          <span className="accent-bar mb-4" />
+      <div className="hero-stage grid items-center gap-10 rounded-[2rem] md:grid-cols-[1.3fr_1fr]">
+        <div className="p-7 md:p-14">
+          <span className="accent-bar mb-5" />
           {block.heading && <h2 className="text-2xl md:text-3xl">{block.heading}</h2>}
           {block.intro && <p className="mt-3 text-white/80">{block.intro}</p>}
           {(block.tags ?? []).length > 0 && (
@@ -212,7 +191,7 @@ export function Feature({ block, locale }: BlockProps<FeatureBlock>) {
             </SmartLink>
           )}
         </div>
-        <div aria-hidden="true" className="pattern-navy hidden h-full min-h-72 md:block" />
+        <div aria-hidden="true" className="pattern-navy m-4 hidden h-[calc(100%-2rem)] min-h-72 rounded-3xl opacity-90 ring-1 ring-white/10 md:block" />
       </div>
     </Section>
   )
@@ -222,7 +201,7 @@ export function Feature({ block, locale }: BlockProps<FeatureBlock>) {
 
 export function ArticleCard({ article, locale, minutesLabel, draftLabel }: { article: Article; locale: Locale; minutesLabel: string; draftLabel: string }) {
   return (
-    <article className="card group relative flex h-full flex-col overflow-hidden transition-shadow hover:shadow-lg">
+    <article className="card card-lift group relative flex h-full flex-col overflow-hidden">
       {article.cover && typeof article.cover === 'object' && (
         <div className="relative aspect-[16/9]">
           <CmsImage media={article.cover} fill sizes="(min-width: 1024px) 33vw, 100vw" />
@@ -291,24 +270,23 @@ export async function ArticlesIndex({ block, locale }: BlockProps<ArticlesIndexB
 
 export function Cta({ block, locale }: BlockProps<CtaBlock>) {
   return (
-    <section className="relative overflow-hidden bg-navy text-white" data-no-print>
-      {block.pattern !== 'none' && <div aria-hidden="true" className={`${block.pattern === 'navy' ? 'pattern-navy' : 'pattern-teal'} h-3`} />}
-      <div className="container-ff flex flex-col gap-6 py-14 md:flex-row md:items-center md:justify-between md:py-20">
-        <div className="max-w-2xl">
-          <h2 className="text-3xl md:text-4xl">{block.heading}</h2>
-          {block.body && <p className="mt-3 text-white/75">{block.body}</p>}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {hasLink(block.primary) && (
-            <SmartLink href={block.primary.href} locale={locale} className="btn btn-accent">
-              {block.primary.label}
-            </SmartLink>
-          )}
-          {hasLink(block.secondary) && (
-            <SmartLink href={block.secondary.href} locale={locale} className="btn btn-ghost-light">
-              {block.secondary.label}
-            </SmartLink>
-          )}
+    <section className="py-10 md:py-16" data-no-print>
+      <div className="container-ff">
+        <div className="hero-stage rounded-[2rem] px-6 py-14 text-center md:px-16 md:py-20">
+          <h2 className="mx-auto max-w-3xl text-[clamp(1.9rem,5vw,3.25rem)] leading-[1.15]">{block.heading}</h2>
+          {block.body && <p className="mx-auto mt-4 max-w-xl text-base text-white/75 md:text-lg">{block.body}</p>}
+          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            {hasLink(block.primary) && (
+              <SmartLink href={block.primary.href} locale={locale} className="btn btn-accent min-h-[52px] px-8 text-base">
+                {block.primary.label}
+              </SmartLink>
+            )}
+            {hasLink(block.secondary) && (
+              <SmartLink href={block.secondary.href} locale={locale} className="btn btn-ghost-light min-h-[52px] px-8 text-base">
+                {block.secondary.label}
+              </SmartLink>
+            )}
+          </div>
         </div>
       </div>
     </section>

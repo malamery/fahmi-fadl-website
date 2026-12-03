@@ -37,10 +37,9 @@ export async function Footer({ locale }: { locale: Locale }) {
   }
 
   return (
-    <footer data-site-footer className="relative overflow-hidden bg-navy text-white">
-      <div aria-hidden="true" className="pattern-navy h-3 opacity-90" />
-      <div className="container-ff grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div>
+    <footer data-site-footer className="hero-stage">
+      <div className="container-ff grid grid-cols-2 gap-x-6 gap-y-10 py-16 md:grid-cols-[1.5fr_repeat(3,1fr)] md:py-20">
+        <div className="col-span-2 md:col-span-1">
           <img src={logoDark} alt={settings.siteName} width={150} height={66} className="h-14 w-auto" loading="lazy" />
           {footer.about && <p className="mt-4 max-w-sm text-white/75">{footer.about}</p>}
           <ul className="mt-4 space-y-1 text-white/85">
@@ -68,7 +67,7 @@ export async function Footer({ locale }: { locale: Locale }) {
                 return url ? [{ ...s, url }] : []
               }).map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-white/25 px-3 py-1 text-sm hover:border-teal hover:text-teal">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-sm hover:border-teal hover:text-teal">
                     {SOCIAL_LABEL[s.platform] ?? s.platform}
                   </a>
                 </li>
@@ -78,8 +77,8 @@ export async function Footer({ locale }: { locale: Locale }) {
         </div>
         {(footer.columns ?? []).map((col) => (
           <nav key={col.id ?? col.title} aria-label={col.title}>
-            <h2 className="mb-4 text-base font-semibold">{col.title}</h2>
-            <ul className="space-y-2 text-white/75">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-white/55">{col.title}</h2>
+            <ul className="space-y-2.5 text-white/80">
               {columnLinks(col.source ?? 'custom', col.links).map((l) => (
                 <li key={`${l.href}-${l.label}`}>
                   <Link href={h(l.href)} className="hover:text-teal">

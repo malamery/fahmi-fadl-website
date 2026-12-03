@@ -58,12 +58,13 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <header className="border-b border-line">
-      <div className="container-ff py-10 md:py-14">
+    <header className="relative isolate overflow-hidden border-b border-line/60 bg-surface">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 end-[-10%] -z-10 h-72 w-72 rounded-full bg-teal/20 blur-3xl md:h-96 md:w-96" />
+      <div className="container-ff py-12 md:py-20">
         <Breadcrumbs items={crumbs} locale={locale} />
         <span className="accent-bar mb-5 mt-8" />
-        <h1 className="max-w-4xl text-4xl md:text-5xl">{title}</h1>
-        {intro && <p className="mt-4 max-w-3xl text-lg text-ink-2 md:text-xl">{intro}</p>}
+        <h1 className="max-w-4xl text-[clamp(2.25rem,6vw,3.75rem)] leading-[1.1]">{title}</h1>
+        {intro && <p className="mt-5 max-w-3xl text-base leading-relaxed text-ink-2 md:text-xl">{intro}</p>}
         {meta && <div className="mt-4 text-sm text-ink-2">{meta}</div>}
         {children}
       </div>

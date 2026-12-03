@@ -80,11 +80,11 @@ export function HeaderBar({ nav, families, menuFooter, cta, logo, languageSwitch
     `relative whitespace-nowrap py-2 font-semibold transition-colors hover:text-teal ${active ? 'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-teal' : ''}`
 
   return (
-    <header data-site-header className="sticky top-0 z-40 border-b border-line/70 bg-bg/90 backdrop-blur-md supports-[backdrop-filter]:bg-bg/75">
-      <div className="container-ff flex h-[72px] items-center gap-4">
+    <header data-site-header className="sticky top-0 z-40 border-b border-line/50 bg-bg/85 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-bg/70">
+      <div className="container-ff flex h-16 items-center gap-3 md:h-[76px] md:gap-4">
         <Link href={href('/')} className="shrink-0" aria-label={logo.alt}>
-          <img src={logo.light} alt={logo.alt} width={132} height={58} className="icon-light h-12 w-auto" />
-          <img src={logo.dark} alt="" aria-hidden="true" width={132} height={58} className="icon-dark h-12 w-auto" />
+          <img src={logo.light} alt={logo.alt} width={132} height={58} className="icon-light h-10 w-auto md:h-12" />
+          <img src={logo.dark} alt="" aria-hidden="true" width={132} height={58} className="icon-dark h-10 w-auto md:h-12" />
         </Link>
 
         <nav aria-label={ui.common.menu} className="ms-6 hidden items-center gap-6 lg:flex">
@@ -104,7 +104,7 @@ export function HeaderBar({ nav, families, menuFooter, cta, logo, languageSwitch
                   </svg>
                 </button>
                 {menuOpen && (
-                  <div id="families-menu" className="absolute start-0 top-full mt-3 w-[min(720px,90vw)] rounded-panel border border-line bg-bg p-4 shadow-xl">
+                  <div id="families-menu" className="absolute start-0 top-full mt-4 w-[min(760px,90vw)] rounded-[1.75rem] border border-line/70 bg-bg/95 p-4 shadow-[0_30px_80px_-20px_rgb(18_19_40/0.35)] backdrop-blur-xl">
                     <ul className="grid gap-1 sm:grid-cols-2">
                       {families.map((f) => (
                         <li key={f.slug}>
@@ -218,18 +218,18 @@ export function HeaderBar({ nav, families, menuFooter, cta, logo, languageSwitch
       </div>
 
       {mobileOpen && (
-        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-bg lg:hidden">
+        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-bg/95 backdrop-blur-xl lg:hidden">
           <nav aria-label={ui.common.menu} className="container-ff flex flex-col py-4">
             {nav.map((item) => (
               <div key={item.href} className="border-b border-line">
-                <Link href={href(item.href)} className="block py-4 text-lg font-semibold" aria-current={isActive(item.href) ? 'page' : undefined}>
+                <Link href={href(item.href)} className="block py-4 text-xl font-semibold" aria-current={isActive(item.href) ? 'page' : undefined}>
                   {item.label}
                 </Link>
                 {item.menu === 'families' && (
                   <ul className="grid grid-cols-2 gap-2 pb-4">
                     {families.map((f) => (
                       <li key={f.slug}>
-                        <Link href={href(`/products/${f.slug}`)} className="flex items-center gap-2 rounded-card bg-surface p-2 text-sm">
+                        <Link href={href(`/products/${f.slug}`)} className="flex items-center gap-2 rounded-2xl bg-surface p-3 text-sm">
                           <BrandIcon name={f.icon} size={18} />
                           {f.name}
                         </Link>
