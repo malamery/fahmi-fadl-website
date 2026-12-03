@@ -14,6 +14,19 @@ const BYPASS = /^\/(admin|api|next|_next|brand|icons|fonts|media)(\/|$)|\.[a-z0-
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
+  // The admin opens in Arabic unless the person has picked a language (Payload's
+  // own `payload-lng` cookie, set by Account > Language). Without this it follows
+  // the browser language, which is English for most staff machines.
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    if (req.cookies.has('payload-lng')) return NextResponse.next()
+    const headers = new Headers(req.headers)
+    const existing = headers.get('cookie')
+    headers.set('cookie', `${existing ? `${existing}; ` : ''}payload-lng=ar`)
+    const res = NextResponse.next({ request: { headers } })
+    res.cookies.set('payload-lng', 'ar', { path: '/', sameSite: 'lax', maxAge: 60 * 60 * 24 * 365 })
+    return res
+  }
+
   if (BYPASS.test(pathname)) return NextResponse.next()
 
   if (pathname === `/${defaultLocale}` || pathname.startsWith(`/${defaultLocale}/`)) {
