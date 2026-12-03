@@ -303,7 +303,7 @@ export function LocationsDirectory({
                   id={l.slug}
                   className={`card scroll-mt-28 p-5 target:border-teal target:ring-2 target:ring-teal ${l.type === 'upcoming' ? 'border-dashed' : ''} ${nearest.status === 'done' && nearest.slug === l.slug ? 'border-teal ring-2 ring-teal' : ''}`}
                 >
-                  <p className="text-sm font-semibold text-teal">
+                  <p className="text-sm font-semibold text-teal-ink">
                     {l.type === 'hq' ? ui.locations.hq : l.type === 'agent' ? ui.locations.agent : l.type === 'upcoming' ? ui.locations.upcoming : ui.locations.branch}
                   </p>
                   <h3 className="mt-1 text-xl">{l.type === 'upcoming' ? l.name : l.city}</h3>

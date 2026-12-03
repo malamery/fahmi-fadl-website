@@ -29,6 +29,8 @@
   --ff-on-accent: #121328;
   --ff-link: #121328;
   --ff-teal-soft: #e6f8f4;
+  /* Teal for small text on light backgrounds (brand teal is too light there: 2.6:1). */
+  --ff-teal-ink: #037d69;
   color-scheme: light;
 }
 [data-theme='dark'] {
@@ -41,6 +43,7 @@
   --ff-on-primary: #121328;
   --ff-link: #04b598;
   --ff-teal-soft: rgba(4, 181, 152, 0.14);
+  --ff-teal-ink: #04b598;
   color-scheme: dark;
 }
 
@@ -62,6 +65,7 @@ html[data-fs='2'] { font-size: 125%; }
   --color-on-accent: var(--ff-on-accent);
   --color-link: var(--ff-link);
   --color-teal-soft: var(--ff-teal-soft);
+  --color-teal-ink: var(--ff-teal-ink);
   --font-sans: 'Cairo', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, sans-serif;
   --font-latin: 'Montserrat', 'Segoe UI', Arial, sans-serif;
   --radius-card: 8px;

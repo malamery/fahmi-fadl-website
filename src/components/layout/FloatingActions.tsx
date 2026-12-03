@@ -15,7 +15,7 @@ export function FloatingActions() {
         href={whatsappHref(whatsapp, whatsappMessage)}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex h-14 items-center gap-2 rounded-full bg-[#25D366] px-4 text-white shadow-lg transition-transform hover:scale-105"
+        className="group flex h-14 items-center gap-2 rounded-full bg-[#25D366] px-4 text-navy shadow-lg transition-transform hover:scale-105"
         aria-label={ui.common.whatsapp}
       >
         <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
